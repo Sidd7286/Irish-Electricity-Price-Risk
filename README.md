@@ -4,7 +4,7 @@
 
 A six-page Power BI report on real Irish market and grid data: 4.2 million grid readings, about a year of half-hourly prices, and data centre electricity use since 2015. The three client sites are simulated.
 
-![Executive summary](screenshots/1-executive-summary.png)
+![Executive summary](screenshots/executive%20summary.png)
 
 ## Findings
 
@@ -25,11 +25,11 @@ Price data covers 29 December 2025 to 27 December 2026.
 | Page | Question it answers |
 |---|---|
 | Executive summary | Was fixed or spot cheaper, and by how much? |
-| [Price risk](screenshots/2-price-risk.png) | When are prices high, and what is wind doing? |
-| [Grid and renewables](screenshots/3-grid-and-renewables.png) | How do demand, wind and solar change? |
-| [Data centre growth](screenshots/4-data-centre-growth.png) | How fast is data centre use growing? |
-| [Contract decision](screenshots/5-contract-decision.png) | What if the price, margin, load or battery changes? |
-| [Data quality and sources](screenshots/6-data-quality.png) | Can the numbers be trusted? |
+| [Price risk](screenshots/price%20risk.png) | When are prices high, and what is wind doing? |
+| [Grid and renewables](screenshots/grid%20and%20renewables.png) | How do demand, wind and solar change? |
+| [Data centre growth](screenshots/data%20centre%20growth.png) | How fast is data centre use growing? |
+| [Contract decision](screenshots/contract%20decision.png) | What if the price, margin, load or battery changes? |
+| [Data quality and sources](screenshots/data%20quality.png) | Can the numbers be trusted? |
 
 ## Data
 
@@ -51,8 +51,8 @@ Price data covers 29 December 2025 to 27 December 2026.
 
 Two approaches, both tested with "View as":
 
-- **Fixed role by market:** `ROI buyer` sees Sites A and B only. [Screenshot](screenshots/rls-roi-buyer.png)
-- **Dynamic role by sign-in email:** a site manager sees only their own site. Access is a row in a table, so a new manager needs no new role. [Screenshot](screenshots/rls-site-manager.png)
+- **Fixed role by market:** `ROI buyer` sees Sites A and B only. [Screenshot](screenshots/roi%20buyer.png)
+- **Dynamic role by sign-in email:** a site manager sees only their own site. Access is a row in a table, so a new manager needs no new role. [Screenshot](screenshots/site%20manager.png)
 
 ## Limits
 
