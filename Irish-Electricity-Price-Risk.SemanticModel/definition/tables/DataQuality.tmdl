@@ -1,0 +1,64 @@
+/// Expected and received intervals per month and series.
+table DataQuality
+	lineageTag: 9f197f9b-358f-58f2-b183-86a45cd6ee82
+
+	column MonthStart
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 61d3ebd7-a3b6-5a0e-93e9-433f20bb620f
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column Source
+		dataType: string
+		lineageTag: 012a2b8f-4285-5bc1-abbc-e43a5e8877e6
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = User
+
+	column SeriesLabel
+		dataType: string
+		lineageTag: 03287272-bf16-55ed-a8c3-4d4bd3d3480c
+		summarizeBy: none
+		sourceColumn: SeriesLabel
+
+		annotation SummarizationSetBy = User
+
+	column ExpectedIntervals
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 31f993db-8562-55b4-a758-927535edffa0
+		summarizeBy: none
+		sourceColumn: ExpectedIntervals
+
+		annotation SummarizationSetBy = User
+
+	column ActualIntervals
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17db2801-88e4-5999-acf7-d494302af044
+		summarizeBy: none
+		sourceColumn: ActualIntervals
+
+		annotation SummarizationSetBy = User
+
+	partition DataQuality = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "data_quality.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"MonthStart", type date}, {"Source", type text}, {"SeriesLabel", type text}, {"ExpectedIntervals", Int64.Type}, {"ActualIntervals", Int64.Type}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

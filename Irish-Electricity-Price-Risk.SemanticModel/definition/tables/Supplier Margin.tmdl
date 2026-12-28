@@ -1,0 +1,22 @@
+/// What-if input. €/MWh the supplier adds on top of the spot price.
+table 'Supplier Margin'
+	lineageTag: d57e5736-8193-5201-839f-b6b14a5100d3
+
+	column 'Supplier margin'
+		dataType: double
+		formatString: "€"#,0
+		lineageTag: c6b5f378-a9d2-5045-889b-11aa44f4328d
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Supplier Margin' = calculated
+		mode: import
+		source = GENERATESERIES(0, 20, 1)
+

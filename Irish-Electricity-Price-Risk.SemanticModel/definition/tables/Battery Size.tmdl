@@ -1,0 +1,22 @@
+/// What-if input. Battery power in MW (2 hours of storage).
+table 'Battery Size'
+	lineageTag: 2a7297eb-06b6-506b-990d-0822c61ce8d5
+
+	column 'Battery size'
+		dataType: double
+		formatString: 0" MW"
+		lineageTag: da22886c-aff7-5058-b207-b6de351218f5
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Battery Size' = calculated
+		mode: import
+		source = GENERATESERIES(0, 20, 1)
+

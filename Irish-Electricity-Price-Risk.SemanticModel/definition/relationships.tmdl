@@ -1,0 +1,60 @@
+relationship cab5b86f-093d-5190-bdff-30e30fa0da83
+	fromColumn: FactGrid.Date
+	toColumn: DimDate.Date
+
+relationship bad8d4a5-db53-5b7a-b48d-9f98b813e670
+	fromColumn: FactGrid.TimeKey
+	toColumn: DimTime.TimeKey
+
+relationship 53dc8689-8b79-545b-b574-f2e8b3c6e9b5
+	fromColumn: FactGrid.SeriesKey
+	toColumn: DimSeries.SeriesKey
+
+relationship 11bbd727-21cd-5a20-9c06-ce5c094a56ee
+	fromColumn: FactGrid.RegionKey
+	toColumn: DimRegion.RegionKey
+
+relationship 2075ddee-01ae-5baa-8837-c02d3f9663b8
+	fromColumn: FactPrice.Date
+	toColumn: DimDate.Date
+
+relationship 9e437708-b3d7-58ad-9383-3ba22e697f60
+	fromColumn: FactPrice.TimeKey
+	toColumn: DimTime.TimeKey
+
+relationship 7afaaf2f-325c-5cd3-a1f3-4368c983ceab
+	fromColumn: FactPrice.ZoneKey
+	toColumn: DimZone.ZoneKey
+
+relationship 377d3f32-c268-5da8-9967-799f3ee49e89
+	fromColumn: FactSiteLoad.Date
+	toColumn: DimDate.Date
+
+relationship eda8a5e2-bac5-573e-9601-10184f6a797a
+	fromColumn: FactSiteLoad.TimeKey
+	toColumn: DimTime.TimeKey
+
+relationship b3212a79-e3ab-580e-ab20-bc2915f34e26
+	fromColumn: FactSiteLoad.SiteKey
+	toColumn: DimSite.SiteKey
+
+relationship 6c3a2629-2f06-5dc6-a51e-c1cbb4578fbb
+	fromColumn: FactSiteDay.Date
+	toColumn: DimDate.Date
+
+relationship 41629a07-6ee8-5b4a-bed4-67d32b214af2
+	fromColumn: FactSiteDay.SiteKey
+	toColumn: DimSite.SiteKey
+
+relationship 645df183-ab30-5a7c-9e0a-592db73e9bb4
+	fromColumn: DimSite.ZoneKey
+	toColumn: DimZone.ZoneKey
+
+relationship dcd2cf35-abda-565f-a38c-8d761888e819
+	fromColumn: FactMetered.QuarterStart
+	toColumn: DimDate.Date
+
+relationship 6c385c67-2f9c-5188-acad-22f970cbe21b
+	fromColumn: DataQuality.MonthStart
+	toColumn: DimDate.Date
+

@@ -1,0 +1,22 @@
+/// What-if input. Share of daily use moved into the cheapest 4 hours.
+table 'Load Shift'
+	lineageTag: f1a3ad16-5cf8-5d87-8803-03af9504cc83
+
+	column 'Load shift'
+		dataType: double
+		formatString: 0%
+		lineageTag: ead53841-14a7-57d6-94de-dea28d4df61c
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Load Shift' = calculated
+		mode: import
+		source = GENERATESERIES(0, 0.3, 0.05)
+

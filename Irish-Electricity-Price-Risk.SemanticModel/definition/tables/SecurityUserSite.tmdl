@@ -1,0 +1,40 @@
+/// Which user can see which site. Used by the dynamic security role.
+table SecurityUserSite
+	isHidden
+	lineageTag: 8c06de7a-84ba-5584-93bc-644a14c0750b
+
+	column UserEmail
+		dataType: string
+		lineageTag: f8ad8be7-232f-5e3d-9c8b-8b3cf6d82ce4
+		summarizeBy: none
+		sourceColumn: UserEmail
+
+		annotation SummarizationSetBy = User
+
+	column SiteKey
+		dataType: int64
+		formatString: 0
+		lineageTag: cf438e64-1ffc-5eef-acb6-9bf4e4f423f6
+		summarizeBy: none
+		sourceColumn: SiteKey
+
+		annotation SummarizationSetBy = User
+
+	partition SecurityUserSite = m
+		mode: import
+		source =
+				let
+				    // Replace these with real sign-in addresses when you publish
+				    Source = #table(type table [UserEmail = text, SiteKey = Int64.Type], {
+				        {"site.a@example.com", 1},
+				        {"site.b@example.com", 2},
+				        {"site.c@example.com", 3},
+				        {"group.manager@example.com", 1},
+				        {"group.manager@example.com", 2},
+				        {"group.manager@example.com", 3}
+				    })
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,43 @@
+model Model
+	culture: en-IE
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-IE
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["_Measures","DimDate","DimTime","DimSeries","DimRegion","DimZone","DimSite","FactGrid","FactPrice","FactSiteLoad","FactSiteDay","FactMetered","DataQuality","DataSources","Reconciliation","SecurityUserSite","DataFolder","RangeStart","RangeEnd","Environment"]
+
+ref table _Measures
+ref table DimDate
+ref table DimTime
+ref table DimSeries
+ref table DimRegion
+ref table DimZone
+ref table DimSite
+ref table FactGrid
+ref table FactPrice
+ref table FactSiteLoad
+ref table FactSiteDay
+ref table FactMetered
+ref table DataQuality
+ref table DataSources
+ref table Reconciliation
+ref table SecurityUserSite
+ref table 'Fixed Price'
+ref table 'Supplier Margin'
+ref table 'Load Shift'
+ref table 'Battery Size'
+ref table 'Battery Cost'
+
+ref role 'ROI buyer'
+ref role 'NI buyer'
+ref role 'Site user (dynamic)'
+
+ref cultureInfo en-IE
+

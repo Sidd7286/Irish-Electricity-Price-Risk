@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Irish-Electricity-Price-Risk"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "82a857db-9f0b-5726-aab5-0d22b68f39ef"
+  }
+}

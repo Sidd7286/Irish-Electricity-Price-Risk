@@ -1,0 +1,61 @@
+/// What each grid reading measures: demand, wind, solar, interconnectors and so on.
+table DimSeries
+	lineageTag: 1a600795-3e67-5e6e-9052-78dab18d4f68
+
+	column SeriesKey
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 13cd47c2-f86f-5e02-8ea2-f06c3b3e6dba
+		summarizeBy: none
+		sourceColumn: SeriesKey
+
+		annotation SummarizationSetBy = User
+
+	column SeriesCode
+		dataType: string
+		isHidden
+		lineageTag: c89b83dd-0149-5960-a819-d6a039ac8881
+		summarizeBy: none
+		sourceColumn: SeriesCode
+
+		annotation SummarizationSetBy = User
+
+	column SeriesName
+		dataType: string
+		lineageTag: ed8ee0ef-964d-5529-9eff-78f039bdeae7
+		summarizeBy: none
+		sourceColumn: SeriesName
+		sortByColumn: SeriesKey
+
+		annotation SummarizationSetBy = User
+
+	column SeriesGroup
+		dataType: string
+		lineageTag: 50f1525a-1003-5f48-9807-fb89f8320aaa
+		summarizeBy: none
+		sourceColumn: SeriesGroup
+
+		annotation SummarizationSetBy = User
+
+	column Unit
+		dataType: string
+		lineageTag: f5dcd262-509f-5050-997b-ad39bdf68c0e
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = User
+
+	partition DimSeries = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_series.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"SeriesKey", Int64.Type}, {"SeriesCode", type text}, {"SeriesName", type text}, {"SeriesGroup", type text}, {"Unit", type text}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

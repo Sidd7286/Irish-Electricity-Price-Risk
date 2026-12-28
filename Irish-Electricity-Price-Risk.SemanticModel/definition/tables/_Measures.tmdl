@@ -1,0 +1,509 @@
+/// Home of every measure.
+table _Measures
+	lineageTag: 24d080ac-2cab-5992-b707-5a0991c1062f
+
+	/// €/MWh energy price offered in the fixed contract. Default 150 when nothing is picked.
+	measure 'Fixed price used' = SELECTEDVALUE ( 'Fixed Price'[Fixed price], 150 )
+		formatString: "€"#,0
+		displayFolder: 1 Inputs
+		lineageTag: 6f08753a-94a8-54a8-8348-3f0c4ea0cb89
+
+	/// €/MWh the supplier adds on top of the spot price. Default 5 when nothing is picked.
+	measure 'Supplier margin used' = SELECTEDVALUE ( 'Supplier Margin'[Supplier margin], 5 )
+		formatString: "€"#,0
+		displayFolder: 1 Inputs
+		lineageTag: 95b678d3-b711-534d-9992-3870217f4eb4
+
+	/// Share of daily use moved into the cheapest 4 hours. Default 0.1 when nothing is picked.
+	measure 'Load shift used' = SELECTEDVALUE ( 'Load Shift'[Load shift], 0.1 )
+		formatString: 0%
+		displayFolder: 1 Inputs
+		lineageTag: 17f1ff67-324c-5f10-8fdd-315887cdf366
+
+	/// Battery power in MW (2 hours of storage). Default 5 when nothing is picked.
+	measure 'Battery size used' = SELECTEDVALUE ( 'Battery Size'[Battery size], 5 )
+		formatString: 0" MW"
+		displayFolder: 1 Inputs
+		lineageTag: a9c8cc0e-3257-5142-a9b7-8030203e8c20
+
+	/// Installed battery cost in € per kWh. An assumption, not a quote. Default 300 when nothing is picked.
+	measure 'Battery cost used' = SELECTEDVALUE ( 'Battery Cost'[Battery cost], 300 )
+		formatString: "€"#,0
+		displayFolder: 1 Inputs
+		lineageTag: bfcff350-5448-5a7b-b99c-7daacb020d50
+
+	/// Time-weighted average day-ahead price in €/MWh.
+	measure 'Average price' = AVERAGE ( FactPrice[PriceEURMWh] )
+		formatString: "€"#,0.00
+		displayFolder: 2 Price
+		lineageTag: 899290c0-7bf7-5a63-b136-b58b625fe6b9
+
+	/// Highest half-hour price.
+	measure 'Highest price' = MAX ( FactPrice[PriceEURMWh] )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: 916204ea-54a2-539c-b753-8033aa593ed6
+
+	/// Lowest half-hour price. It can be negative.
+	measure 'Lowest price' = MIN ( FactPrice[PriceEURMWh] )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: 9b999cb5-ca02-5075-bfe4-6ee08250f526
+
+	/// Average price one month earlier.
+	measure 'Average price previous month' = CALCULATE ( [Average price], DATEADD ( DimDate[Date], -1, MONTH ) )
+		formatString: "€"#,0.00
+		displayFolder: 2 Price
+		lineageTag: b2d9f95b-051d-597b-8373-471814345fa1
+
+	/// Change in average price from the month before. Use with months, and treat part months with care.
+	measure 'Price change on previous month %' =
+			VAR PreviousPrice = [Average price previous month]
+			RETURN
+			    IF ( NOT ISBLANK ( [Average price] ), DIVIDE ( [Average price] - PreviousPrice, PreviousPrice ) )
+		formatString: 0.0%
+		displayFolder: 2 Price
+		lineageTag: 5fbea575-15a8-598a-8e20-8b62d2b70a37
+
+	/// Share of half-hours priced above €200/MWh.
+	measure 'Half-hours above €200 %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( FactPrice ), KEEPFILTERS ( FactPrice[PriceEURMWh] > 200 ) ) + 0,
+			    COUNTROWS ( FactPrice )
+			)
+		formatString: 0.0%
+		displayFolder: 2 Price
+		lineageTag: 2f60c19f-0351-5538-b616-be9ea9157e5a
+
+	/// Share of half-hours with a negative price.
+	measure 'Half-hours below €0 %' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( FactPrice ), KEEPFILTERS ( FactPrice[PriceEURMWh] < 0 ) ) + 0,
+			    COUNTROWS ( FactPrice )
+			)
+		formatString: 0.0%
+		displayFolder: 2 Price
+		lineageTag: ff247605-48ee-555f-a7f6-102a61e0a823
+
+	/// Average gap between the dearest and cheapest half-hour of the day. This gap is what a battery earns from.
+	measure 'Average daily price gap' = AVERAGEX ( VALUES ( DimDate[Date] ), [Highest price] - [Lowest price] )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: 9c69eaae-c28c-5f5e-bf33-a7b4cd2eae07
+
+	/// Standard deviation of prices within each day, averaged over days.
+	measure 'Average daily volatility' = AVERAGEX ( VALUES ( DimDate[Date] ), CALCULATE ( STDEV.P ( FactPrice[PriceEURMWh] ) ) )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: 63d3115a-7d65-52fe-ab1a-e4c8f8c1072a
+
+	/// Average price when wind is under 20% of demand, minus the average when it is 40% or more. A link, not proof of cause.
+	measure 'Low-wind price premium' =
+			VAR LowWind = CALCULATE ( [Average price], FactPrice[WindBandKey] <= 2 )
+			VAR HighWind = CALCULATE ( [Average price], FactPrice[WindBandKey] >= 5, FactPrice[WindBandKey] <= 7 )
+			RETURN
+			    IF ( NOT ISBLANK ( LowWind ) && NOT ISBLANK ( HighWind ), LowWind - HighWind )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: 6ecbd8a9-5c89-55a1-83a8-6c220f6fd17f
+
+	/// Average price without cents, for the heatmap.
+	measure 'Average price whole €' = [Average price]
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: c2529eda-3b61-580b-bd9a-ab3af0e243c4
+
+	/// Average price, leaving out half-hours that have no EirGrid wind reading yet.
+	measure 'Average price by wind band' = CALCULATE ( [Average price], KEEPFILTERS ( FactPrice[WindBandKey] <= 7 ) )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: 2cce51d2-73ea-59af-aab7-108c4464d511
+
+	/// The low-wind premium worked out inside each month, then averaged. Fairer than the simple premium, because it does not mix cheap months with dear ones.
+	measure 'Low-wind premium, same month' = AVERAGEX ( VALUES ( DimDate[YearMonthKey] ), [Low-wind price premium] )
+		formatString: "€"#,0
+		displayFolder: 2 Price
+		lineageTag: ac1ba224-485e-5df2-b09b-a04c5301a2fa
+
+	/// First and last day of price data. The first and last months may be part months.
+	measure 'Price data period' =
+			VAR FirstDay = CALCULATE ( MIN ( FactPrice[Date] ), REMOVEFILTERS () )
+			VAR LastDay = CALCULATE ( MAX ( FactPrice[Date] ), REMOVEFILTERS () )
+			RETURN
+			    FORMAT ( FirstDay, "d mmm yyyy" ) & " to " & FORMAT ( LastDay, "d mmm yyyy" )
+		displayFolder: 2 Price
+		lineageTag: 7fcaefe1-1d43-5e3b-9f31-274d45ed6bbf
+
+	/// Average of the selected grid series. Pick one region and one series.
+	measure 'Average reading' = AVERAGE ( FactGrid[Value] )
+		formatString: #,0.0
+		displayFolder: 3 Grid
+		lineageTag: ddf4dd05-559a-5773-93d2-51c92ead13b2
+
+	/// Average all-island demand.
+	measure 'Demand MW' = CALCULATE ( [Average reading], DimSeries[SeriesCode] = "DEMAND", DimRegion[RegionCode] = "AI" )
+		formatString: #,0
+		displayFolder: 3 Grid
+		lineageTag: 29e09bf5-ce67-56b1-980b-be2c0320a464
+
+	/// Highest 15-minute all-island demand.
+	measure 'Peak demand MW' = CALCULATE ( MAX ( FactGrid[Value] ), DimSeries[SeriesCode] = "DEMAND", DimRegion[RegionCode] = "AI" )
+		formatString: #,0
+		displayFolder: 3 Grid
+		lineageTag: 2ff64ce4-9e73-558e-8e72-ea02a69a0471
+
+	/// Average all-island wind generation.
+	measure 'Wind MW' = CALCULATE ( [Average reading], DimSeries[SeriesCode] = "WIND", DimRegion[RegionCode] = "AI" )
+		formatString: #,0
+		displayFolder: 3 Grid
+		lineageTag: 428f4b3c-c79b-56db-accf-22d7c4ca1575
+
+	/// Average all-island solar generation.
+	measure 'Solar MW' = CALCULATE ( [Average reading], DimSeries[SeriesCode] = "SOLAR", DimRegion[RegionCode] = "AI" )
+		formatString: #,0
+		displayFolder: 3 Grid
+		lineageTag: b800e31c-cf9a-5068-9efc-d7bf1bdaa907
+
+	/// Average wind divided by average demand, all-island.
+	measure 'Wind share of demand %' = DIVIDE ( [Wind MW], [Demand MW] )
+		formatString: 0.0%
+		displayFolder: 3 Grid
+		lineageTag: 99cf37f1-9a6e-5b69-af2e-271061a6247c
+
+	/// Average system non-synchronous penetration.
+	measure 'SNSP %' = CALCULATE ( [Average reading], DimSeries[SeriesCode] = "SNSP" )
+		formatString: 0.0%
+		displayFolder: 3 Grid
+		lineageTag: 85887428-20e8-53c9-8ab4-2ee71cd6bc3c
+
+	/// Average flow for one interconnector. Positive should mean import: confirm in the EirGrid file notes.
+	measure 'Interconnector flow MW' = CALCULATE ( [Average reading], DimSeries[SeriesGroup] = "Interconnector" )
+		formatString: #,0
+		displayFolder: 3 Grid
+		lineageTag: e3f2929c-42f2-571a-8dd4-daf2456e16c7
+
+	/// All-island energy: MW x 0.25 hours / 1000.
+	measure 'Grid energy GWh' =
+			CALCULATE (
+			    DIVIDE ( SUM ( FactGrid[Value] ) * 0.25, 1000 ),
+			    DimRegion[RegionCode] = "AI",
+			    KEEPFILTERS ( DimSeries[SeriesGroup] IN { "Demand", "Renewables" } )
+			)
+		formatString: #,0
+		displayFolder: 3 Grid
+		lineageTag: dc27cede-9d0c-5f35-975c-d44085c2a18d
+
+	/// Metered electricity use in Ireland (CSO).
+	measure 'Metered GWh' = SUM ( FactMetered[GWh] )
+		formatString: #,0
+		displayFolder: 4 Data centres
+		lineageTag: 900b1cff-dec5-5d52-a6e8-68b73cc9d9a5
+
+	/// Metered electricity used by data centres (CSO).
+	measure 'Data centre GWh' = CALCULATE ( [Metered GWh], FactMetered[Category] = "Data centres" )
+		formatString: #,0
+		displayFolder: 4 Data centres
+		lineageTag: e2a912a2-8f37-54bd-903d-ce4d9ecd7e3a
+
+	/// Data centres as a share of all metered electricity.
+	measure 'Data centre share %' = DIVIDE ( [Data centre GWh], CALCULATE ( [Metered GWh], REMOVEFILTERS ( FactMetered[Category] ) ) )
+		formatString: 0.0%
+		displayFolder: 4 Data centres
+		lineageTag: b5933abb-93b6-570a-80fd-ac89079148f4
+
+	/// Same period one year earlier.
+	measure 'Data centre GWh previous year' =
+			VAR QuartersLastYear =
+			    SELECTCOLUMNS ( VALUES ( FactMetered[QuarterStart] ), "Quarter", EDATE ( FactMetered[QuarterStart], -12 ) )
+			RETURN
+			    CALCULATE (
+			        [Data centre GWh],
+			        REMOVEFILTERS ( DimDate ),
+			        TREATAS ( QuartersLastYear, FactMetered[QuarterStart] )
+			    )
+		formatString: #,0
+		displayFolder: 4 Data centres
+		lineageTag: e2665430-6740-5275-bd20-6e1309266c0f
+
+	/// Growth on the same period one year earlier.
+	measure 'Data centre growth %' =
+			VAR LastYearGWh = [Data centre GWh previous year]
+			RETURN
+			    IF ( NOT ISBLANK ( [Data centre GWh] ), DIVIDE ( [Data centre GWh] - LastYearGWh, LastYearGWh ) )
+		formatString: 0.0%
+		displayFolder: 4 Data centres
+		lineageTag: b4635256-e129-52e7-a853-db152f8e154f
+
+	/// Always the newest four quarters, whatever dates are selected.
+	measure 'Data centre GWh latest 4 quarters' =
+			VAR LastQuarter = CALCULATE ( MAX ( FactMetered[QuarterStart] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE (
+			        [Data centre GWh],
+			        REMOVEFILTERS ( DimDate ),
+			        FactMetered[QuarterStart] > EDATE ( LastQuarter, -12 )
+			    )
+		formatString: #,0
+		displayFolder: 4 Data centres
+		lineageTag: 769da178-37f1-500a-bf60-cb41b2b9d2de
+
+	/// Newest four quarters against the four before them.
+	measure 'Data centre growth latest 4 quarters %' =
+			VAR LastQuarter = CALCULATE ( MAX ( FactMetered[QuarterStart] ), REMOVEFILTERS () )
+			VAR PreviousFour =
+			    CALCULATE (
+			        [Data centre GWh],
+			        REMOVEFILTERS ( DimDate ),
+			        FactMetered[QuarterStart] > EDATE ( LastQuarter, -24 ),
+			        FactMetered[QuarterStart] <= EDATE ( LastQuarter, -12 )
+			    )
+			RETURN
+			    DIVIDE ( [Data centre GWh latest 4 quarters] - PreviousFour, PreviousFour )
+		formatString: 0.0%
+		displayFolder: 4 Data centres
+		lineageTag: 77746416-c393-5020-bc42-120bd7a62336
+
+	/// Always the newest four quarters, whatever dates are selected.
+	measure 'Data centre share latest 4 quarters %' =
+			VAR LastQuarter = CALCULATE ( MAX ( FactMetered[QuarterStart] ), REMOVEFILTERS () )
+			RETURN
+			    CALCULATE (
+			        [Data centre share %],
+			        REMOVEFILTERS ( DimDate ),
+			        FactMetered[QuarterStart] > EDATE ( LastQuarter, -12 )
+			    )
+		formatString: 0.0%
+		displayFolder: 4 Data centres
+		lineageTag: 34917140-1136-5389-b756-a1b7d29011e3
+
+	/// Electricity used by the selected synthetic sites.
+	measure 'Site use MWh' = SUM ( FactSiteLoad[LoadMWh] )
+		formatString: 0,.0
+		displayFolder: 5 Contract decision
+		lineageTag: e6ecf896-b101-5776-aa84-eb811c47ba2c
+
+	/// Energy cost on day-ahead prices plus the supplier margin. Network charges, taxes and VAT are not included.
+	measure 'Spot cost' =
+			SUMX ( FactSiteLoad, FactSiteLoad[LoadMWh] * FactSiteLoad[PriceEURMWh] )
+			    + [Site use MWh] * [Supplier margin used]
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: c636759c-ddb3-596b-8d68-9967394171a1
+
+	/// Energy cost at the fixed price offered.
+	measure 'Fixed cost' = [Site use MWh] * [Fixed price used]
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: 112e2750-239a-5689-8864-776fa0e4a57b
+
+	/// Positive means the fixed contract would have been cheaper.
+	measure 'Saving from fixing' = IF ( NOT ISBLANK ( [Site use MWh] ), [Spot cost] - [Fixed cost] )
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: 09fb6192-2971-5b38-b5e1-ae4b162ad2f3
+
+	/// Saving as a share of the spot cost.
+	measure 'Saving from fixing %' = DIVIDE ( [Saving from fixing], [Spot cost] )
+		formatString: 0.0%
+		displayFolder: 5 Contract decision
+		lineageTag: fd6e68c6-a321-5462-a68c-9f56c16f294d
+
+	/// The fixed price at which both options cost the same. Below this, fixing would have been cheaper.
+	measure 'Break-even fixed price' = DIVIDE ( [Spot cost], [Site use MWh] )
+		formatString: "€"#,0.00
+		displayFolder: 5 Contract decision
+		lineageTag: 620231dd-71a2-5f93-806c-06a97b7975e3
+
+	/// Largest one-month extra cost of staying on spot instead of fixing.
+	measure 'Worst month for spot' = MAXX ( VALUES ( DimDate[YearMonthKey] ), [Saving from fixing] )
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: d6860f61-2187-5f50-b2cf-f488da8df367
+
+	/// Uncapped saving from moving load into the cheapest 4 hours. It ignores the connection limit.
+	measure 'Load shift saving' =
+			[Load shift used]
+			    * SUMX (
+			        FactSiteDay,
+			        FactSiteDay[DayMWh] * ( FactSiteDay[LoadWeightedPrice] - FactSiteDay[CheapestWindowPrice] )
+			    )
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: 9d2c958f-9e27-5a24-ad9e-f87144980b48
+
+	/// Extra power needed in the cheap hours to take the shifted load. Compare with the spare connection.
+	measure 'Extra MW needed for load shift' =
+			VAR AverageDayMWh = SUMX ( VALUES ( DimSite[SiteKey] ), CALCULATE ( AVERAGE ( FactSiteDay[DayMWh] ) ) )
+			RETURN
+			    [Load shift used] * AverageDayMWh / 4
+		formatString: #,0.0
+		displayFolder: 5 Contract decision
+		lineageTag: 5c3a0a83-07d4-5fa2-99dd-8ae3e4f8f5c9
+
+	/// Connection size minus the site's highest half-hour load.
+	measure 'Spare connection MW' =
+			SUMX (
+			    VALUES ( DimSite[SiteKey] ),
+			    CALCULATE ( MAX ( DimSite[ConnectionMW] ) - MAX ( FactSiteLoad[LoadMWh] ) * 2 )
+			)
+		formatString: #,0.0
+		displayFolder: 5 Contract decision
+		lineageTag: a0f94edb-b83c-5b48-9544-3dfbaec1e6ab
+
+	/// The share of daily use that can really move into the cheapest 4 hours without passing the site's connection limit.
+	measure 'Load shift possible %' =
+			VAR AverageDayMWh = AVERAGE ( FactSiteDay[DayMWh] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( DimSite[SiteKey] ) && NOT ISBLANK ( AverageDayMWh ),
+			        MIN ( [Load shift used], DIVIDE ( MAX ( 0, [Spare connection MW] ) * 4, AverageDayMWh ) )
+			    )
+		formatString: 0.0%
+		displayFolder: 5 Contract decision
+		lineageTag: 36506f7f-bff5-58cd-8c5a-4a795cc9a8e6
+
+	/// Load shift saving, capped at what each site's connection can take. Use this one, not the uncapped figure.
+	measure 'Load shift saving within limit' =
+			SUMX (
+			    VALUES ( DimSite[SiteKey] ),
+			    [Load shift possible %]
+			        * SUMX (
+			            CALCULATETABLE ( FactSiteDay ),
+			            FactSiteDay[DayMWh] * ( FactSiteDay[LoadWeightedPrice] - FactSiteDay[CheapestWindowPrice] )
+			        )
+			)
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: 890e79a7-07d4-567b-9be1-9f4147318088
+
+	/// How much of the total saving comes from one month. A high share means the result depends on one price spike.
+	measure 'Worst month share of saving %' = DIVIDE ( [Worst month for spot], [Saving from fixing] )
+		formatString: 0.0%
+		displayFolder: 5 Contract decision
+		lineageTag: 7f0123f8-aa43-5952-8906-04eff3d9e869
+
+	/// Tests the shift against each site's own connection limit.
+	measure 'Load shift check' =
+			VAR SitesInView = COUNTROWS ( VALUES ( DimSite[SiteKey] ) )
+			VAR SitesOverLimit =
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( DimSite[SiteKey] ),
+			            [Extra MW needed for load shift] > [Spare connection MW]
+			        )
+			    ) + 0
+			RETURN
+			    IF (
+			        SitesOverLimit = 0,
+			        "Yes, within the connection limit",
+			        "No: over the connection limit at " & SitesOverLimit & " of " & SitesInView & " sites"
+			    )
+		displayFolder: 5 Contract decision
+		lineageTag: 2689b6a3-8427-5fbc-98c3-907bab47da73
+
+	/// One charge and discharge a day at 85% efficiency with perfect foresight, scaled to a year. An upper limit.
+	measure 'Battery value per year' =
+			VAR ValuePerMW =
+			    AVERAGEX (
+			        VALUES ( FactSiteDay[Date] ),
+			        CALCULATE ( AVERAGE ( FactSiteDay[BatteryValuePerMW] ) )
+			    )
+			RETURN
+			    ValuePerMW * 365 * [Battery size used]
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: a0f2bde6-168f-58be-82f2-299097172482
+
+	/// MW x 2 hours x 1,000 x € per kWh.
+	measure 'Battery investment' = [Battery size used] * 2 * 1000 * [Battery cost used]
+		formatString: """€""0,,.00""M"";-""€""0,,.00""M"""
+		displayFolder: 5 Contract decision
+		lineageTag: f898c045-eb39-556e-8282-3c51729969fc
+
+	/// Simple payback. Leaves out wear, running costs and grid service income.
+	measure 'Battery payback years' = DIVIDE ( [Battery investment], [Battery value per year] )
+		formatString: 0.0
+		displayFolder: 5 Contract decision
+		lineageTag: 97fda756-61c9-575c-88de-8a6c8e1efb95
+
+	/// Plain-English result for the selected site and period. Looks back, it does not forecast.
+	measure 'Decision summary' =
+			VAR BreakEven = [Break-even fixed price]
+			VAR Offer = [Fixed price used]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( BreakEven ), "No price data for this selection",
+			        Offer < BreakEven, "At €" & FORMAT ( Offer, "0" ) & "/MWh, FIXING would have cost less than spot. Break-even: €" & FORMAT ( BreakEven, "0" ) & "/MWh.",
+			        "At €" & FORMAT ( Offer, "0" ) & "/MWh, SPOT would have cost less than fixing. Break-even: €" & FORMAT ( BreakEven, "0" ) & "/MWh."
+			    )
+		displayFolder: 5 Contract decision
+		lineageTag: 5320151a-585d-5211-8a97-22a279bcc5af
+
+	/// Intervals received as a share of intervals expected.
+	measure 'Completeness %' = DIVIDE ( SUM ( DataQuality[ActualIntervals] ), SUM ( DataQuality[ExpectedIntervals] ) )
+		formatString: 0.00%
+		displayFolder: 6 Data quality
+		lineageTag: fafc2075-b787-5694-82d3-0180fbad4e3b
+
+	/// Number of missing readings.
+	measure 'Missing intervals' = SUM ( DataQuality[ExpectedIntervals] ) - SUM ( DataQuality[ActualIntervals] )
+		formatString: #,0
+		displayFolder: 6 Data quality
+		lineageTag: d2958c60-5368-5662-aed3-69882c1b215a
+
+	/// Total worked out in Python.
+	measure 'Pipeline total' = SUM ( Reconciliation[PipelineValue] )
+		formatString: 0.00
+		displayFolder: 6 Data quality
+		lineageTag: be2e4d0b-a9d9-5421-8009-56813e2fa2c6
+
+	/// The same total worked out in DAX.
+	measure 'Power BI total' =
+			SWITCH (
+			    SELECTEDVALUE ( Reconciliation[CheckKey] ),
+			    1, COUNTROWS ( FactGrid ),
+			    2, COUNTROWS ( FactPrice ),
+			    3, CALCULATE ( [Average price], DimZone[ZoneCode] = "ROI" ),
+			    4, [Peak demand MW],
+			    5, [Data centre GWh],
+			    6, SUMX ( FactSiteLoad, FactSiteLoad[LoadMWh] * FactSiteLoad[PriceEURMWh] )
+			)
+		formatString: 0.00
+		displayFolder: 6 Data quality
+		lineageTag: fdb2addb-5049-5f82-98ad-4c8d9abcd9ad
+
+	/// Match when both totals agree to 0.01%.
+	measure 'Check result' =
+			IF (
+			    HASONEVALUE ( Reconciliation[CheckKey] ),
+			    IF ( ABS ( [Power BI total] - [Pipeline total] ) <= 0.0001 * ABS ( [Pipeline total] ), "Match", "CHECK" )
+			)
+		displayFolder: 6 Data quality
+		lineageTag: 16365057-d8ec-5c6b-8f60-4c43020dd42b
+
+	/// Size of the large fact table.
+	measure 'Rows in grid table' = COUNTROWS ( FactGrid )
+		formatString: 0,,.00"M"
+		displayFolder: 6 Data quality
+		lineageTag: 52e5d074-adcf-5a94-b531-47310a7b7d10
+
+	column Note
+		dataType: string
+		isHidden
+		lineageTag: 84c9b7f8-55df-52b4-aee0-675719f078bf
+		summarizeBy: none
+		sourceColumn: Note
+
+		annotation SummarizationSetBy = User
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Note = text], {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

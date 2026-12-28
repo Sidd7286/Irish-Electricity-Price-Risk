@@ -1,0 +1,7 @@
+role 'NI buyer'
+	modelPermission: read
+
+	tablePermission DimZone = DimZone[ZoneCode] = "NI"
+
+	annotation PBI_Id = 074843727db34dc5b4eb8908b1386973
+

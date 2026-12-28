@@ -1,0 +1,44 @@
+/// Totals worked out in Python, to compare with the same totals in DAX.
+table Reconciliation
+	lineageTag: 27711327-62b1-52aa-831b-759cce5a56e4
+
+	column CheckKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e376fa2c-64c3-5f11-8b79-56c809fa403d
+		summarizeBy: none
+		sourceColumn: CheckKey
+
+		annotation SummarizationSetBy = User
+
+	column CheckName
+		dataType: string
+		lineageTag: f51971d5-ba54-520c-9436-25f6585a9063
+		summarizeBy: none
+		sourceColumn: CheckName
+		sortByColumn: CheckKey
+
+		annotation SummarizationSetBy = User
+
+	column PipelineValue
+		dataType: double
+		isHidden
+		lineageTag: b6b5aac9-c710-57d8-80df-3678e513e890
+		summarizeBy: none
+		sourceColumn: PipelineValue
+
+		annotation SummarizationSetBy = User
+
+	partition Reconciliation = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "reconciliation.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"CheckKey", Int64.Type}, {"CheckName", type text}, {"PipelineValue", type number}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

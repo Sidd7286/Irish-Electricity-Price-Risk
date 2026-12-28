@@ -1,0 +1,45 @@
+/// Region of a grid reading. All-island already contains the other two, so never add regions together.
+table DimRegion
+	lineageTag: 9aafbfa7-750d-5ade-a09b-8f2b92246f84
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: e2b5bf85-547f-5724-92cc-fe11d2195268
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	column RegionCode
+		dataType: string
+		isHidden
+		lineageTag: 4a64ecbb-46e3-596b-b370-448af2755329
+		summarizeBy: none
+		sourceColumn: RegionCode
+
+		annotation SummarizationSetBy = User
+
+	column RegionName
+		dataType: string
+		lineageTag: 878ed582-285b-5597-8e04-f476723ae7f9
+		summarizeBy: none
+		sourceColumn: RegionName
+		sortByColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	partition DimRegion = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_region.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"RegionKey", Int64.Type}, {"RegionCode", type text}, {"RegionName", type text}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

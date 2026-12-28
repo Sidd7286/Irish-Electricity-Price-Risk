@@ -1,0 +1,96 @@
+/// Lineage: which file each number came from.
+table DataSources
+	lineageTag: 8a6dc8d1-75de-58ff-86ee-bbf8fb267bab
+
+	column Source
+		dataType: string
+		lineageTag: 467e135c-7fb7-53df-a0b1-f2c896a4e050
+		summarizeBy: none
+		sourceColumn: Source
+
+		annotation SummarizationSetBy = User
+
+	column FileName
+		dataType: string
+		lineageTag: 56a016d3-ca86-52a5-af5d-a5a04ef4f525
+		summarizeBy: none
+		sourceColumn: FileName
+
+		annotation SummarizationSetBy = User
+
+	column Url
+		dataType: string
+		lineageTag: bf810355-cef5-5b47-9d51-d6e552edeab1
+		summarizeBy: none
+		sourceColumn: Url
+
+		annotation SummarizationSetBy = User
+
+	column RowsRead
+		dataType: int64
+		formatString: #,0
+		lineageTag: 40db2c29-8ec9-5900-a720-96f8aa93ea17
+		summarizeBy: none
+		sourceColumn: RowsRead
+
+		annotation SummarizationSetBy = User
+
+	column FirstData
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 651aae8d-05e9-5a43-84ed-560b2e17840c
+		summarizeBy: none
+		sourceColumn: FirstData
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column LastData
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: eb6123dc-2555-505b-ab84-b9c93f90c7ca
+		summarizeBy: none
+		sourceColumn: LastData
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column Licence
+		dataType: string
+		lineageTag: 3515c9fc-4e64-5fe0-82bf-72323a9c3141
+		summarizeBy: none
+		sourceColumn: Licence
+
+		annotation SummarizationSetBy = User
+
+	column DataType
+		dataType: string
+		lineageTag: a16dd701-e5b9-56e7-bc3e-09abb7cb36fa
+		summarizeBy: none
+		sourceColumn: DataType
+
+		annotation SummarizationSetBy = User
+
+	column ProcessedAt
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: 41e2ba09-6c40-5fe4-962a-fef59f98d7fe
+		summarizeBy: none
+		sourceColumn: ProcessedAt
+
+		annotation SummarizationSetBy = User
+
+	partition DataSources = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "data_sources.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Source", type text}, {"FileName", type text}, {"Url", type text}, {"RowsRead", Int64.Type}, {"FirstData", type date}, {"LastData", type date}, {"Licence", type text}, {"DataType", type text}, {"ProcessedAt", type datetime}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

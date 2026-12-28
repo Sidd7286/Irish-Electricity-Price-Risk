@@ -1,0 +1,9 @@
+role 'Site user (dynamic)'
+	modelPermission: read
+
+	tablePermission DimSite = DimSite[SiteKey] IN CALCULATETABLE ( VALUES ( SecurityUserSite[SiteKey] ), SecurityUserSite[UserEmail] = USERPRINCIPALNAME () )
+
+	tablePermission SecurityUserSite = SecurityUserSite[UserEmail] = USERPRINCIPALNAME ()
+
+	annotation PBI_Id = 6554b6ebdae04d4ba1366bcc16db7c41
+

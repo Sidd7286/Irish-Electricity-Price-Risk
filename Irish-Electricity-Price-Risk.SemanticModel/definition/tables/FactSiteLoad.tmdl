@@ -1,0 +1,67 @@
+/// SYNTHETIC load for the made-up sites, with the real day-ahead price for the same half-hour.
+table FactSiteLoad
+	isHidden
+	lineageTag: 05745e9c-85e1-57bb-8da2-eaee42816b6b
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 392a38bd-d267-566e-abac-6e5a5b4b0598
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column TimeKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 50406526-78e1-546a-a3a5-a688c435bd0a
+		summarizeBy: none
+		sourceColumn: TimeKey
+
+		annotation SummarizationSetBy = User
+
+	column SiteKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9f44dfdc-3c25-5d8e-a9e1-15bb2a4da8ea
+		summarizeBy: none
+		sourceColumn: SiteKey
+
+		annotation SummarizationSetBy = User
+
+	column LoadMWh
+		dataType: double
+		isHidden
+		lineageTag: 11edb1aa-7a93-55be-aad8-180598da256b
+		summarizeBy: none
+		sourceColumn: LoadMWh
+
+		annotation SummarizationSetBy = User
+
+	column PriceEURMWh
+		dataType: double
+		isHidden
+		lineageTag: efe6c8bd-d088-5d00-be7b-bca85011f551
+		summarizeBy: none
+		sourceColumn: PriceEURMWh
+
+		annotation SummarizationSetBy = User
+
+	partition FactSiteLoad = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_site_load.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"TimeKey", Int64.Type}, {"SiteKey", Int64.Type}, {"LoadMWh", type number}, {"PriceEURMWh", type number}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

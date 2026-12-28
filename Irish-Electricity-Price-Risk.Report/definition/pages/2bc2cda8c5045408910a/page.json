@@ -1,0 +1,8 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.4.0/schema.json",
+  "name": "2bc2cda8c5045408910a",
+  "displayName": "Data quality and sources",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280
+}

@@ -1,0 +1,43 @@
+/// Day-ahead market bidding zones.
+table DimZone
+	lineageTag: 424a346f-458b-533a-a35e-0c5dd699a2a3
+
+	column ZoneKey
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 9877558c-930d-5824-8343-74d6a95607d3
+		summarizeBy: none
+		sourceColumn: ZoneKey
+
+		annotation SummarizationSetBy = User
+
+	column ZoneCode
+		dataType: string
+		lineageTag: 6a1f5cfc-c33b-5375-a75b-5f5d97f1d1f7
+		summarizeBy: none
+		sourceColumn: ZoneCode
+
+		annotation SummarizationSetBy = User
+
+	column ZoneName
+		dataType: string
+		lineageTag: a42e6668-fd9d-5212-a5aa-1602008d0d9b
+		summarizeBy: none
+		sourceColumn: ZoneName
+
+		annotation SummarizationSetBy = User
+
+	partition DimZone = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_zone.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"ZoneKey", Int64.Type}, {"ZoneCode", type text}, {"ZoneName", type text}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

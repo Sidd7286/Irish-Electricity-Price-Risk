@@ -1,0 +1,75 @@
+/// Daily aggregation of FactSiteLoad used for load shifting and battery value.
+table FactSiteDay
+	isHidden
+	lineageTag: f7619c43-f4ad-551f-97a0-fc5a82ef17a0
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 34f68895-f7be-5198-8320-5c1e87c46fce
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column SiteKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f6580fb-65b6-56a4-8eb8-aa70014c179f
+		summarizeBy: none
+		sourceColumn: SiteKey
+
+		annotation SummarizationSetBy = User
+
+	column DayMWh
+		dataType: double
+		isHidden
+		lineageTag: 23256397-f7c5-560b-9143-1d84ba7edf4d
+		summarizeBy: none
+		sourceColumn: DayMWh
+
+		annotation SummarizationSetBy = User
+
+	column LoadWeightedPrice
+		dataType: double
+		isHidden
+		lineageTag: de5d2a23-46a6-59d4-9561-5036a886ca90
+		summarizeBy: none
+		sourceColumn: LoadWeightedPrice
+
+		annotation SummarizationSetBy = User
+
+	column CheapestWindowPrice
+		dataType: double
+		isHidden
+		lineageTag: 7d59058e-bc7a-5fde-b1aa-516d10a0460b
+		summarizeBy: none
+		sourceColumn: CheapestWindowPrice
+
+		annotation SummarizationSetBy = User
+
+	column BatteryValuePerMW
+		dataType: double
+		isHidden
+		lineageTag: f7ed0af7-cba8-5bb3-9c90-e61b42077018
+		summarizeBy: none
+		sourceColumn: BatteryValuePerMW
+
+		annotation SummarizationSetBy = User
+
+	partition FactSiteDay = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_site_day.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"SiteKey", Int64.Type}, {"DayMWh", type number}, {"LoadWeightedPrice", type number}, {"CheapestWindowPrice", type number}, {"BatteryValuePerMW", type number}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

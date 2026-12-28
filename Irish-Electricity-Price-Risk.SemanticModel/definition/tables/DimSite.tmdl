@@ -1,0 +1,70 @@
+/// SYNTHETIC. Three made-up energy buyer sites.
+table DimSite
+	lineageTag: 49f7abf2-6180-5f10-88d0-2f1c0c2e8f79
+
+	column SiteKey
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: d55cdc2e-6fc8-5025-a61d-674a0a86dda0
+		summarizeBy: none
+		sourceColumn: SiteKey
+
+		annotation SummarizationSetBy = User
+
+	column SiteName
+		dataType: string
+		lineageTag: e7d8c072-0b27-5e5e-b7b8-8030ec656260
+		summarizeBy: none
+		sourceColumn: SiteName
+
+		annotation SummarizationSetBy = User
+
+	column SiteType
+		dataType: string
+		lineageTag: 0a6aa66e-3ff1-5097-b476-7f5a5a5d92d5
+		summarizeBy: none
+		sourceColumn: SiteType
+
+		annotation SummarizationSetBy = User
+
+	column SiteRegion
+		dataType: string
+		lineageTag: 0450a219-c813-543e-8971-cfb5cea89d74
+		summarizeBy: none
+		sourceColumn: SiteRegion
+
+		annotation SummarizationSetBy = User
+
+	column ZoneKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 563de233-60eb-53bf-9ba3-08591b71b7a7
+		summarizeBy: none
+		sourceColumn: ZoneKey
+
+		annotation SummarizationSetBy = User
+
+	column ConnectionMW
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 28869e1e-33b0-5844-aa1a-b6d417d6231a
+		summarizeBy: none
+		sourceColumn: ConnectionMW
+
+		annotation SummarizationSetBy = User
+
+	partition DimSite = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_site.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"SiteKey", Int64.Type}, {"SiteName", type text}, {"SiteType", type text}, {"SiteRegion", type text}, {"ZoneKey", Int64.Type}, {"ConnectionMW", type number}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

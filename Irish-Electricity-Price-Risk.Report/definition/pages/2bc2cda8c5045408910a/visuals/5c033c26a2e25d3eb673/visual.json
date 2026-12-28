@@ -1,0 +1,194 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "5c033c26a2e25d3eb673",
+  "position": {
+    "x": 24,
+    "y": 436,
+    "z": 7000,
+    "height": 190,
+    "width": 1232,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "Source"
+                }
+              },
+              "queryRef": "DataSources.Source",
+              "nativeQueryRef": "Source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "FileName"
+                }
+              },
+              "queryRef": "DataSources.FileName",
+              "nativeQueryRef": "FileName",
+              "displayName": "File"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "DataType"
+                }
+              },
+              "queryRef": "DataSources.DataType",
+              "nativeQueryRef": "DataType",
+              "displayName": "Real or synthetic"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "RowsRead"
+                }
+              },
+              "queryRef": "DataSources.RowsRead",
+              "nativeQueryRef": "RowsRead",
+              "displayName": "Rows read"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "FirstData"
+                }
+              },
+              "queryRef": "DataSources.FirstData",
+              "nativeQueryRef": "FirstData",
+              "displayName": "First data"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "LastData"
+                }
+              },
+              "queryRef": "DataSources.LastData",
+              "nativeQueryRef": "LastData",
+              "displayName": "Last data"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataSources"
+                    }
+                  },
+                  "Property": "Licence"
+                }
+              },
+              "queryRef": "DataSources.Licence",
+              "nativeQueryRef": "Licence"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DataSources"
+                  }
+                },
+                "Property": "Source"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sources and licences'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sources and licences'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

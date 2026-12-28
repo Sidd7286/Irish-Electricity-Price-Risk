@@ -1,0 +1,45 @@
+/// CSO MEC02: quarterly metered electricity in Ireland. The CSO total row is left out so nothing is counted twice.
+table FactMetered
+	lineageTag: 5a6ad7e3-9570-51ce-b386-ad0634639b14
+
+	column QuarterStart
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: a37b2d9e-372b-5103-9d5d-79f100ba7b2d
+		summarizeBy: none
+		sourceColumn: QuarterStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column Category
+		dataType: string
+		lineageTag: 71b3faae-111a-5383-85a9-ea5ea229e5f6
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = User
+
+	column GWh
+		dataType: double
+		isHidden
+		lineageTag: 6e96488a-e2d2-55cf-8231-6c2efee0a15e
+		summarizeBy: none
+		sourceColumn: GWh
+
+		annotation SummarizationSetBy = User
+
+	partition FactMetered = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "fact_metered.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"QuarterStart", type date}, {"Category", type text}, {"GWh", type number}}, "en-GB")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

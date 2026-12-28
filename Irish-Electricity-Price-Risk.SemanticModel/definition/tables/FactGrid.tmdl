@@ -1,0 +1,76 @@
+/// EirGrid 15-minute readings, one row per region and series. The large table.
+table FactGrid
+	isHidden
+	lineageTag: a79ae858-0d80-5026-9a52-783ada8dd380
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 14cdcea0-6157-5822-a5ae-08d7bb7d6448
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column TimeKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 27252792-dd34-5bde-a73a-a98638026b0b
+		summarizeBy: none
+		sourceColumn: TimeKey
+
+		annotation SummarizationSetBy = User
+
+	column RegionKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5a5d41a8-9be5-5faa-9ea9-f9c99a74b930
+		summarizeBy: none
+		sourceColumn: RegionKey
+
+		annotation SummarizationSetBy = User
+
+	column SeriesKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d737d58-3db3-5efd-9975-41076b573ab3
+		summarizeBy: none
+		sourceColumn: SeriesKey
+
+		annotation SummarizationSetBy = User
+
+	column Value
+		dataType: double
+		isHidden
+		lineageTag: f7df7f08-b40e-5c60-9b0d-9323142f1a9d
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = User
+
+	partition FactGrid = m
+		mode: import
+		source =
+				let
+				    Files = Folder.Files(DataFolder & "fact_grid"),
+				    CsvOnly = Table.SelectRows(Files, each Text.StartsWith([Name], "grid_") and [Extension] = ".csv"),
+				    WithMonth = Table.AddColumn(CsvOnly, "MonthStart", each #datetime(Number.FromText(Text.Middle([Name], 5, 4)), Number.FromText(Text.Middle([Name], 10, 2)), 1, 0, 0, 0), type datetime),
+				    // Only open the monthly files that overlap the refresh window
+				    InWindow = Table.SelectRows(WithMonth, each [MonthStart] < RangeEnd and Date.AddMonths([MonthStart], 1) > RangeStart),
+				    Parsed = Table.AddColumn(InWindow, "Rows", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.None]), [PromoteAllScalars = true])),
+				    Combined = Table.Combine(Parsed[Rows]),
+				    Typed = Table.TransformColumnTypes(Combined, {{"TimestampUTC", type datetime}, {"Date", type date}, {"TimeKey", Int64.Type}, {"RegionKey", Int64.Type}, {"SeriesKey", Int64.Type}, {"Value", type number}}, "en-GB"),
+				    Filtered = Table.SelectRows(Typed, each [TimestampUTC] >= RangeStart and [TimestampUTC] < RangeEnd),
+				    // The timestamp is unique on almost every row, so dropping it shrinks the model a lot
+				    Result = Table.RemoveColumns(Filtered, {"TimestampUTC"})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

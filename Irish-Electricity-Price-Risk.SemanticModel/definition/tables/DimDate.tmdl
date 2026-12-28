@@ -1,0 +1,174 @@
+/// One row per Irish calendar date, with Irish bank holidays. Marked as the date table.
+table DimDate
+	lineageTag: a76e2ad2-a2d8-5894-8dc5-46b60f47a04c
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: 9d5fb494-e3ee-513c-9f6b-024b5a2603e2
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: a7c6b61d-c34d-5676-8e00-52ff9476e766
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column QuarterNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d4e254b3-95b5-5a5f-bf65-0d74a97ec750
+		summarizeBy: none
+		sourceColumn: QuarterNo
+
+		annotation SummarizationSetBy = User
+
+	column MonthNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 23409b8b-ca2c-591a-bc64-0e7606b096dd
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+		annotation SummarizationSetBy = User
+
+	column MonthName
+		dataType: string
+		lineageTag: 31fc1469-4e1c-591b-a548-a5f47803329e
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNo
+
+		annotation SummarizationSetBy = User
+
+	column DayOfWeekNo
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ad0f720c-f9bf-5d24-8e91-0fc251f4bc5e
+		summarizeBy: none
+		sourceColumn: DayOfWeekNo
+
+		annotation SummarizationSetBy = User
+
+	column DayName
+		dataType: string
+		lineageTag: f2f20bd5-186c-5cb2-b93d-309dd947e476
+		summarizeBy: none
+		sourceColumn: DayName
+		sortByColumn: DayOfWeekNo
+
+		annotation SummarizationSetBy = User
+
+	column YearMonth
+		dataType: string
+		lineageTag: 00e6bce7-9bcd-522f-b971-866fda7d46dc
+		summarizeBy: none
+		sourceColumn: YearMonth
+		sortByColumn: YearMonthKey
+
+		annotation SummarizationSetBy = User
+
+	column YearMonthKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cb5e8d20-9bea-5b18-bc19-5efeae7623e1
+		summarizeBy: none
+		sourceColumn: YearMonthKey
+
+		annotation SummarizationSetBy = User
+
+	column YearQuarter
+		dataType: string
+		lineageTag: a799a0ed-d3eb-5606-8fcc-67a21a7ac5e7
+		summarizeBy: none
+		sourceColumn: YearQuarter
+		sortByColumn: YearQuarterKey
+
+		annotation SummarizationSetBy = User
+
+	column YearQuarterKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a6f96f49-c600-5f04-bb6a-28298a6f223c
+		summarizeBy: none
+		sourceColumn: YearQuarterKey
+
+		annotation SummarizationSetBy = User
+
+	column BankHoliday
+		dataType: string
+		lineageTag: 40c51106-15da-5335-a303-e782af64e805
+		summarizeBy: none
+		sourceColumn: BankHoliday
+
+		annotation SummarizationSetBy = User
+
+	column DayType
+		dataType: string
+		lineageTag: 3646e1d4-975f-5dcd-ba00-ece4384ae177
+		summarizeBy: none
+		sourceColumn: DayType
+
+		annotation SummarizationSetBy = User
+
+	column MonthStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 2c968dea-83a6-535b-b583-0ffd17019fde
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column QuarterStart
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 311b66a7-7f80-5193-b71f-1f73aa7330e1
+		summarizeBy: none
+		sourceColumn: QuarterStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = User
+
+	column MonthShort
+		dataType: string
+		lineageTag: f4d3cd82-9ba9-5103-8a4e-5f30db36816f
+		summarizeBy: none
+		sourceColumn: MonthShort
+		sortByColumn: YearMonthKey
+
+		annotation SummarizationSetBy = User
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "dim_date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Date", type date}, {"Year", Int64.Type}, {"QuarterNo", Int64.Type}, {"MonthNo", Int64.Type}, {"MonthName", type text}, {"DayOfWeekNo", Int64.Type}, {"DayName", type text}, {"YearMonth", type text}, {"YearMonthKey", Int64.Type}, {"YearQuarter", type text}, {"YearQuarterKey", Int64.Type}, {"BankHoliday", type text}, {"DayType", type text}}, "en-GB"),
+				    AddMonth = Table.AddColumn(Typed, "MonthStart", each Date.StartOfMonth([Date]), type date),
+				    AddQuarter = Table.AddColumn(AddMonth, "QuarterStart", each Date.StartOfQuarter([Date]), type date),
+				    AddShort = Table.AddColumn(AddQuarter, "MonthShort", each [MonthName] & " " & Text.End(Text.From([Year]), 2), type text)
+				in
+				    AddShort
+
+	annotation PBI_ResultType = Table
+

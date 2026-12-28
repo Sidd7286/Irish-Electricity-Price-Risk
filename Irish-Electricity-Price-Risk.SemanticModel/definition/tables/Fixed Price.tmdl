@@ -1,0 +1,22 @@
+/// What-if input. €/MWh energy price offered in the fixed contract.
+table 'Fixed Price'
+	lineageTag: 77bd8ec4-f2cc-515d-aedf-8397175b911a
+
+	column 'Fixed price'
+		dataType: double
+		formatString: "€"#,0
+		lineageTag: 6fb198e0-489a-569b-b2cf-61fb85d4f8d5
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Fixed Price' = calculated
+		mode: import
+		source = GENERATESERIES(60, 400, 5)
+

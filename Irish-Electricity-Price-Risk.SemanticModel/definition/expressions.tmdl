@@ -1,0 +1,24 @@
+/// Full path of the data folder, ending with a backslash. get_data.py sets this for you.
+expression DataFolder = "C:\Irish-Electricity-Price-Risk\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 749107c8-58dc-5d54-9537-15513fc9002c
+
+	annotation PBI_ResultType = Text
+
+/// Incremental refresh window start (UTC). Name and type are required by Power BI.
+expression RangeStart = #datetime(2022, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 85c962e6-84aa-5cf7-904f-80c0ace63505
+
+	annotation PBI_ResultType = DateTime
+
+/// Incremental refresh window end (UTC).
+expression RangeEnd = #datetime(2028, 1, 1, 0, 0, 0) meta [IsParameterQuery=true, Type="DateTime", IsParameterQueryRequired=true]
+	lineageTag: 1732dde1-988d-5cf5-ac61-55e733b215fa
+
+	annotation PBI_ResultType = DateTime
+
+/// DEV, TEST or PROD. Shown on the data quality page.
+expression Environment = "DEV" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 5856e073-f5bc-551b-9b62-5e8238e1f549
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,7 @@
+role 'ROI buyer'
+	modelPermission: read
+
+	tablePermission DimZone = DimZone[ZoneCode] = "ROI"
+
+	annotation PBI_Id = 4a7daff03b4840e9993062d41ff95384
+

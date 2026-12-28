@@ -1,0 +1,22 @@
+/// What-if input. Installed battery cost in € per kWh. An assumption, not a quote.
+table 'Battery Cost'
+	lineageTag: 2d7bfb84-1d14-5bd3-ae74-edec77ea58e5
+
+	column 'Battery cost'
+		dataType: double
+		formatString: "€"#,0
+		lineageTag: eb5e5833-38b4-5f5c-af4e-2f15fffff677
+		summarizeBy: none
+		sourceColumn: [Value]
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 0
+				}
+
+		annotation SummarizationSetBy = User
+
+	partition 'Battery Cost' = calculated
+		mode: import
+		source = GENERATESERIES(150, 600, 50)
+
